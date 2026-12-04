@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>В магазине — китайский: числа, фрукты, торг</title>
+<style>
+  :root{
+    --bg:#f6f7fb;
+    --card:#ffffff;
+    --text:#1f2430;
+    --muted:#5b6475;
+    --accent:#c0392b;
+    --accent2:#2c7a7b;
+    --ok:#2e7d32;
+    --bad:#c62828;
+    --line:#e3e6ee;
+    --shadow:0 8px 24px rgba(31,36,48,.08);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: linear-gradient(180deg,#eef1f8 0%, var(--bg) 240px);
+    color:var(--text);
+    line-height:1.55;
+  }
+  header{max-width:1100px;margin:0 auto;padding:28px 18px 8px;}
+  header h1{margin:0 0 6px;font-size:clamp(22px,3.4vw,34px);letter-spacing:.2px;}
+  main{max-width:1100px;margin:0 auto;padding:18px}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:900px){.grid{grid-template-columns:1.2fr .8fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;}
+  h2{margin:0 0 12px;font-size:20px}
+  h3{margin:16px 0 8px;font-size:16px}
+  .muted{color:var(--muted)}
+  .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#fff3f1;color:var(--accent);border:1px solid #ffd8d2;margin-left:8px;vertical-align:middle;}
+  .example{background:#fbfcff;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;}
+  .example b{color:var(--accent2)}
+  .hint{font-size:13px;color:var(--muted);background:#f4f6fb;border-left:4px solid #b9c3d6;padding:8px 10px;border-radius:8px;margin:10px 0;}
+  .fruits{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:8px;}
+  .fruit{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:#fff;}
+  .fruit .emoji{font-size:28px;line-height:1}
+  .fruit .hz{font-size:18px;font-weight:700;margin-top:4px}
+  .fruit .py{font-size:12px;color:var(--muted)}
+  .practice{display:grid;gap:16px}
+  .task{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;}
+  .task h3{margin:0 0 8px;font-size:16px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--text);padding:8px 12px;border-radius:10px;cursor:pointer;font:inherit;transition:transform .05s ease, background .15s ease, border-color .15s ease;}
+  .btn:hover{background:#f8f9ff;border-color:#c9d2e6}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{filter:brightness(.96)}
+  .btn.ghost{background:transparent}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #cfd7ea;background:#f8faff;border-radius:999px;padding:6px 10px;cursor:pointer;user-select:none;}
+  .chip.active{background:#fff3f1;border-color:#ffb3a8}
+  .slot{min-height:44px;border:1px dashed #b9c3d6;border-radius:12px;padding:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fcfdff;}
+  .piece{border:1px solid #cfd7ea;background:#fff;border-radius:10px;padding:6px 10px;cursor:grab;}
+  .piece:active{cursor:grabbing}
+  .drop{min-height:44px;border:1px dashed #c9d2e6;border-radius:10px;padding:6px 10px;display:inline-flex;align-items:center;gap:6px;background:#fff;}
+  .drop.over{border-color:var(--accent2);background:#f0fbfb}
+  .feedback{font-size:14px;margin-top:8px;min-height:20px}
+  .feedback.ok{color:var(--ok)}
+  .feedback.bad{color:var(--bad)}
+  .progress{height:8px;background:#eef1f8;border-radius:999px;overflow:hidden;margin-top:8px}
+  .progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .3s ease}
+  input[type="text"]{padding:8px 10px;border-radius:10px;border:1px solid var(--line);font:inherit;min-width:160px;}
+  input[type="text"]:focus{outline:2px solid #ffd8d2;border-color:#ffb3a8}
+  .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:640px){.match-grid{grid-template-columns:1fr}}
+  .match-col{display:grid;gap:8px}
+  .match-item{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .match-item.selected{border-color:var(--accent2);background:#f0fbfb}
+  .match-item.done{opacity:.55;pointer-events:none;background:#f4fff4;border-color:#b7e1b8}
+  .small{font-size:12px;color:var(--muted)}
+  .glossary{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:8px;}
+  .gloss-item{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;}
+  .gloss-item .hz{font-size:18px;font-weight:700}
+  .gloss-item .py{font-size:12px;color:var(--muted)}
+  .sort-area{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:8px;}
+  .sort-col{border:1px dashed #c9d2e6;border-radius:12px;padding:8px;min-height:80px;background:#fcfdff;}
+  .sort-col h4{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:600}
+  .sort-item{border:1px solid #cfd7ea;background:#fff;border-radius:10px;padding:6px 10px;margin-bottom:6px;cursor:grab;font-size:14px}
+  .sort-item.dragging{opacity:.5}
+  footer{max-width:1100px;margin:0 auto;padding:8px 18px 36px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>В магазине: числа, фрукты и торг</h1>
+</header>
+
+<main>
+  <div class="grid">
+    <!-- ТЕОРИЯ -->
+    <section class="card">
+      <h2>Теория <span class="tag">повторение</span></h2>
+
+      <h3>Числа от 100 до 1000</h3>
+      <p>Система с сотнями аналогична системе с десятками. Кратко:
+        <b>двести пятьдесят</b>: 二百五 (èrbăi wǔ). Если после числа нужно счётное слово, используется полная форма:
+        两百五十 (liǎng bǎi wǔshí — перед счётным словом с сотнями и более вместо 二 используется 两).</p>
+      <div class="example">
+        <b>Примеры:</b><br>
+        一百一十一 yī bǎi yī shí yī — 111<br>
+        一百一 yī bǎi yī — 110<br>
+        二百一十 èr bǎi yī shí — 210<br>
+        两百一十个人 liǎng bǎi yī shí gèrén — 210 человек<br>
+        三百五十 sān bǎi wǔ shí — 350<br>
+        九百九十 jiǔ bǎi jiǔ shí — 990<br>
+        八百七 bā bǎi qī — 870<br>
+        五百五 wǔ bǎi wǔ — 550<br>
+        四百六 sì bǎi liù — 460<br>
+        六百八十 liù bǎi bā shí — 680
+      </div>
+
+      <h3>Число 101 и ноль в середине</h3>
+      <p>Если в середине числа находится ноль, он обозначается иероглифом 零 или ○ (líng — «ноль»). В конце нули не пишутся.</p>
+      <div class="example">
+        一百零一 yī bǎi líng yī — 101<br>
+        三百零五 sān bǎi líng wǔ — 305<br>
+        九百零九 jiǔ bǎi líng jiǔ — 909<br>
+        两百零六 liǎng bǎi líng liù — 206<br>
+        四百 sìbǎi — 400
+      </div>
+
+      <h3>Стоимость</h3>
+      <div class="example">
+        1. 苹果多少钱一斤？ píngguǒ duōshao qián yī jīn? — Сколько стоит полкилограмма яблок?<br>
+        <span class="small">Обратите внимание на порядок слов: сначала объект, затем вопросительное местоимение (или число) и единица счёта; в нашем случае — половина килограмма.</span><br><br>
+        2. 草莓怎么卖？ cǎoméi zěnme mài? — Сколько стоит клубника?<br><br>
+        3. (草莓)五块五一斤 (cǎoméi) wǔ kuài wǔ yī jīn — За полкилограмма 5,50. Объект может опускаться — здесь он помещён в скобки. Не нужен глагол-связка!
+      </div>
+      <p><b>公斤</b> gōngjīn — килограмм.</p>
+
+      <h3>Как торговаться</h3>
+      <div class="example">
+        1. 便宜点儿吧 piányi diǎnr ba — Давайте подешевле.<br>
+        2. 最低…块 zuìdī… kuài — Самое низкое (о стоимости) … юаней.<br>
+        3. 可以打折吗？ kěyǐ dǎzhé ma? — Можно ли сделать скидку?<br>
+        4. 现在不打折 xiànzài bù dǎzhé — Сейчас нет скидок. <span class="small">(обратите внимание на отрицательную частицу)</span><br>
+        5. 有折扣吗？ yǒu zhékòu ma? — Есть ли скидка? <span class="small">(слово 折扣 — существительное, поэтому требует глагола 有)</span><br>
+        6. 打八折 dǎ bā zhé — Скидка 20%. <span class="small">Размер скидки в китайском языке обозначается конструкцией «打…折», где на место пропуска ставятся цифры от 9 до 1 (редко). Соответственно, скидка 30% — 打七折 dǎ qī zhé, 10% — 打九折 dǎ jiǔ zhé, 60% — 打四折 dǎ sì zhé.</span>
+      </div>
+
+      <h3>Глоссарий</h3>
+      <div class="glossary">
+        <div class="gloss-item"><div class="hz">打折</div><div class="py">dǎzhé</div><div>делать скидку; продавать со скидкой</div></div>
+        <div class="gloss-item"><div class="hz">折扣</div><div class="py">zhékòu</div><div>скидка (существительное)</div></div>
+        <div class="gloss-item"><div class="hz">便宜</div><div class="py">piányi</div><div>дешёвый; дешевле</div></div>
+        <div class="gloss-item"><div class="hz">点儿</div><div class="py">diǎnr</div><div>немного; чуть-чуть (разг.)</div></div>
+        <div class="gloss-item"><div class="hz">最</div><div class="py">zuì</div><div>самый; наиболее</div></div>
+        <div class="gloss-item"><div class="hz">低</div><div class="py">dī</div><div>низкий; низко</div></div>
+      </div>
+    </section>
+
+    <!-- ФРУКТЫ -->
+    <aside class="card">
+      <h2>Фрукты</h2>
+      <div class="fruits" id="fruits"></div>
+      <div class="hint">Подсказка: 水果 (shuǐguǒ) — фрукты. Названия фруктов часто используются в фразах о цене и покупке.</div>
+    </aside>
+  </div>
+
+  <!-- ПРАКТИКА -->
+  <section class="card practice" style="margin-top:16px">
+    <h2>Практика</h2>
+
+    <!-- 1. Сопоставление фраз -->
+    <div class="task">
+      <h3>1. Сопоставьте фразу и перевод</h3>
+      <p class="muted">Нажмите на фразу слева, затем на подходящий перевод справа.</p>
+      <div class="match-grid">
+        <div class="match-col" id="matchLeft"></div>
+        <div class="match-col" id="matchRight"></div>
+      </div>
+      <div class="feedback" id="matchFeedback"></div>
+      <div class="progress"><div id="matchProgress"></div></div>
+    </div>
+
+    <!-- 2. Пропущенное слово -->
+    <div class="task">
+      <h3>2. Вставьте пропущенное слово</h3>
+      <p class="muted">Выберите подходящий вариант, чтобы получилась правильная фраза.</p>
+      <div id="gapTasks"></div>
+    </div>
+
+    <!-- 3. Сборка слова из иероглифов (с лишними) -->
+    <div class="task">
+      <h3>3. Соберите слово из иероглифов (есть лишние)</h3>
+      <p class="muted">Перетащите нужные иероглифы в поле. В наборе есть лишние — будьте внимательны.</p>
+      <div id="wordBuilders"></div>
+    </div>
+
+    <!-- 4. Сборка фразы -->
+    <div class="task">
+      <h3>4. Соберите фразу из элементов</h3>
+      <p class="muted">Расположите элементы в правильном порядке. Можно перетаскивать или нажимать.</p>
+      <div id="sentenceBuilders"></div>
+    </div>
+
+    <!-- 5. Выбор правильного варианта -->
+    <div class="task">
+      <h3>5. Выберите правильный вариант</h3>
+      <div id="choiceTasks"></div>
+    </div>
+
+    <!-- 6. Перевод числа в иероглифы -->
+    <div class="task">
+      <h3>6. Запишите число иероглифами</h3>
+      <p class="muted">Введите ответ иероглифами (можно без пробелов).</p>
+      <div id="numberTasks"></div>
+    </div>
+
+    <!-- 7. Соедините число и запись -->
+    <div class="task">
+      <h3>7. Соедините число и его запись иероглифами</h3>
+      <p class="muted">Нажмите на число слева, затем на подходящую запись справа.</p>
+      <div class="match-grid">
+        <div class="match-col" id="numMatchLeft"></div>
+        <div class="match-col" id="numMatchRight"></div>
+      </div>
+      <div class="feedback" id="numMatchFeedback"></div>
+      <div class="progress"><div id="numMatchProgress"></div></div>
+    </div>
+
+    <!-- 8. Выберите правильный пиньинь -->
+    <div class="task">
+      <h3>8. Выберите правильный пиньинь</h3>
+      <div id="pinyinTasks"></div>
+    </div>
+
+    <!-- 9. Сортировка фраз по категориям -->
+    <div class="task">
+      <h3>9. Распределите фразы по категориям</h3>
+      <p class="muted">Перетащите фразу в подходящую категорию.</p>
+      <div id="sortPool" class="slot" style="margin-bottom:10px"></div>
+      <div class="sort-area" id="sortArea"></div>
+      <div class="feedback" id="sortFeedback"></div>
+    </div>
+
+    <!-- 10. Заполните пропуски в диалоге -->
+    <div class="task">
+      <h3>10. Заполните пропуски в диалоге</h3>
+      <p class="muted">Введите подходящие слова по-китайски.</p>
+      <div id="dialogueTasks"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Учебный интерактивный тренажёр по материалу «В магазине». Все задания проверяются локально в браузере.
+</footer>
+
+<script>
+  // ---------- Данные: фрукты ----------
+  const fruits = [
+    {emoji:"🍎", hz:"苹果", py:"píngguǒ", ru:"яблоко"},
+    {emoji:"🍌", hz:"香蕉", py:"xiāngjiāo", ru:"банан"},
+    {emoji:"🥝", hz:"猕猴桃", py:"míhóutáo", ru:"киви"},
+    {emoji:"🍐", hz:"梨子", py:"lízi", ru:"груша"},
+    {emoji:"🍓", hz:"草莓", py:"cǎoméi", ru:"клубника"},
+    {emoji:"🍊", hz:"橙子", py:"chéngzi", ru:"апельсин"},
+    {emoji:"🍑", hz:"桃子", py:"táozi", ru:"персик"},
+    {emoji:"🍇", hz:"葡萄", py:"pútáo", ru:"виноград"},
+    {emoji:"🍒", hz:"樱桃", py:"yīngtáo", ru:"вишня"},
+    {emoji:"🍍", hz:"菠萝", py:"bōluó", ru:"ананас"},
+    {emoji:"🍉", hz:"西瓜", py:"xīguā", ru:"арбуз"},
+    {emoji:"🍈", hz:"哈密瓜", py:"hāmìguā", ru:"дыня"}
+  ];
+  const fruitWrap = document.getElementById("fruits");
+  fruits.forEach(f=>{
+    const d = document.createElement("div");
+    d.className = "fruit";
+    d.innerHTML = `<div class="emoji">${f.emoji}</div><div class="hz">${f.hz}</div><div class="py">${f.py}</div><div class="small">${f.ru}</div>`;
+    fruitWrap.appendChild(d);
+  });
+
+  // ---------- Утилиты ----------
+  function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);}
+  function el(tag, cls, text){const e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e;}
+  function norm(s){return s.replace(/\s+/g,"").replace(/[。，、？！]/g,"");}
+
+  // ---------- 1. Сопоставление фраз ----------
+  const matchPairs = [
+    {left:"便宜点儿吧", right:"Давайте подешевле"},
+    {left:"可以打折吗？", right:"Можно ли сделать скидку?"},
+    {left:"有折扣吗？", right:"Есть ли скидка?"},
+    {left:"现在不打折", right:"Сейчас нет скидок"},
+    {left:"打八折", right:"Скидка 20%"},
+    {left:"最低…块", right:"Самое низкое (о стоимости) … юаней"},
+    {left:"苹果多少钱一斤？", right:"Сколько стоит полкилограмма яблок?"},
+    {left:"草莓怎么卖？", right:"Сколько стоит клубника?"}
+  ];
+  const matchLeft = document.getElementById("matchLeft");
+  const matchRight = document.getElementById("matchRight");
+  const matchFeedback = document.getElementById("matchFeedback");
+  const matchProgress = document.getElementById("matchProgress");
+  let selectedLeft = null;
+  let matchDone = 0;
+
+  function buildMatch(){
+    matchLeft.innerHTML = "";
+    matchRight.innerHTML = "";
+    matchFeedback.textContent = "";
+    matchFeedback.className = "feedback";
+    matchDone = 0;
+    selectedLeft = null;
+    matchProgress.style.width = "0%";
+
+    const lefts = shuffle(matchPairs.map((p,i)=>({text:p.left, idx:i})));
+    const rights = shuffle(matchPairs.map((p,i)=>({text:p.right, idx:i})));
+
+    lefts.forEach((item)=>{
+      const d = el("div","match-item");
+      d.dataset.idx = item.idx;
+      d.textContent = item.text;
+      d.addEventListener("click", ()=>{
+        if(d.classList.contains("done")) return;
+        document.querySelectorAll("#matchLeft .match-item").forEach(x=>x.classList.remove("selected"));
+        d.classList.add("selected");
+        selectedLeft = d;
+      });
+      matchLeft.appendChild(d);
+    });
+
+    rights.forEach((item)=>{
+      const d = el("div","match-item");
+      d.dataset.idx = item.idx;
+      d.textContent = item.text;
+      d.addEventListener("click", ()=>{
+        if(d.classList.contains("done")) return;
+        if(!selectedLeft){
+          matchFeedback.textContent = "Сначала выберите фразу слева.";
+          matchFeedback.className = "feedback bad";
+          return;
+        }
+        if(selectedLeft.dataset.idx === d.dataset.idx){
+          selectedLeft.classList.add("done");
+          selectedLeft.classList.remove("selected");
+          d.classList.add("done");
+          selectedLeft = null;
+          matchDone++;
+          matchFeedback.textContent = "Верно!";
+          matchFeedback.className = "feedback ok";
+          matchProgress.style.width = (matchDone / matchPairs.length * 100) + "%";
+          if(matchDone === matchPairs.length){
+            matchFeedback.textContent = "Отлично! Все пары сопоставлены.";
+          }
+        } else {
+          matchFeedback.textContent = "Пока не совпадает. Попробуйте другую пару.";
+          matchFeedback.className = "feedback bad";
+          d.animate([{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:220});
+        }
+      });
+      matchRight.appendChild(d);
+    });
+  }
+  buildMatch();
+
+  // ---------- 2. Пропущенное слово ----------
+  const gapData = [
+    {before:"苹果多少钱", after:"斤？", answer:"一", options:["一","二","两","个"], hint:"Сколько стоит полкилограмма яблок?"},
+    {before:"两百", after:"个人", answer:"一十", options:["一十","十","百","零"], hint:"210 человек — используется полная форма с 两"},
+    {before:"三百", after:"五", answer:"零", options:["零","一","二","十"], hint:"305 — ноль в середине обозначается 零"},
+    {before:"可以", after:"吗？", answer:"打折", options:["打折","便宜","折扣","块"], hint:"Можно ли сделать скидку?"},
+    {before:"现在", after:"打折", answer:"不", options:["不","没","有","打"], hint:"Сейчас нет скидок — отрицательная частица"},
+    {before:"有", after:"吗？", answer:"折扣", options:["折扣","打折","块","钱"], hint:"Есть ли скидка? 折扣 — существительное"},
+    {before:"便宜点儿", after:"", answer:"吧", options:["吧","吗","呢","的"], hint:"Давайте подешевле — частица побуждения"}
+  ];
+  const gapWrap = document.getElementById("gapTasks");
+  gapData.forEach((g, i)=>{
+    const task = el("div","task");
+    task.style.background = "#fcfdff";
+    task.innerHTML = `<div class="row" style="font-size:18px;font-weight:600">
+      <span>${g.before}</span><span id="gapSlot${i}" style="display:inline-block;min-width:70px;border-bottom:2px solid #b9c3d6;text-align:center">?</span><span>${g.after}</span>
+    </div>
+    <div class="row" style="margin-top:10px" id="gapOpts${i}"></div>
+    <div class="feedback" id="gapFb${i}"></div>
+    <div class="small">${g.hint}</div>`;
+    gapWrap.appendChild(task);
+    const opts = document.getElementById("gapOpts"+i);
+    g.options.forEach(opt=>{
+      const b = el("button","btn",opt);
+      b.addEventListener("click", ()=>{
+        document.getElementById("gapSlot"+i).textContent = opt;
+        const fb = document.getElementById("gapFb"+i);
+        if(opt === g.answer){
+          fb.textContent = "Верно!";
+          fb.className = "feedback ok";
+          document.getElementById("gapSlot"+i).style.color = "var(--ok)";
+        } else {
+          fb.textContent = "Пока нет. Попробуйте ещё раз.";
+          fb.className = "feedback bad";
+          document.getElementById("gapSlot"+i).style.color = "var(--bad)";
+        }
+      });
+      opts.appendChild(b);
+    });
+    const reset = el("button","btn ghost","Сброс");
+    reset.addEventListener("click", ()=>{
+      document.getElementById("gapSlot"+i).textContent = "?";
+      document.getElementById("gapSlot"+i).style.color = "";
+      document.getElementById("gapFb"+i).textContent = "";
+      document.getElementById("gapFb"+i).className = "feedback";
+    });
+    opts.appendChild(reset);
+  });
+
+  // ---------- 3. Сборка слова из иероглифов (с дистракторами) ----------
+  const wordBuildData = [
+    {answer:"苹果", pieces:["苹","果","草","瓜"], ru:"яблоко"},
+    {answer:"草莓", pieces:["草","莓","苹","桃"], ru:"клубника"},
+    {answer:"西瓜", pieces:["西","瓜","南","果"], ru:"арбуз"},
+    {answer:"香蕉", pieces:["香","蕉","梨","子"], ru:"банан"},
+    {answer:"猕猴桃", pieces:["猕","猴","桃","子","蕉"], ru:"киви"},
+    {answer:"公斤", pieces:["公","斤","块","元"], ru:"килограмм"},
+    {answer:"折扣", pieces:["折","扣","打","钱"], ru:"скидка (существительное)"},
+    {answer:"打折", pieces:["打","折","扣","便"], ru:"делать скидку"}
+  ];
+  const wordWrap = document.getElementById("wordBuilders");
+  wordBuildData.forEach((w, idx)=>{
+    const task = el("div","task");
+    task.style.background = "#fcfdff";
+    task.innerHTML = `<div class="small">Соберите: <b>${w.ru}</b></div>
+      <div class="slot" id="wSlot${idx}"></div>
+      <div class="row" style="margin-top:10px" id="wPieces${idx}"></div>
+      <div class="feedback" id="wFb${idx}"></div>`;
+    wordWrap.appendChild(task);
+
+    const slot = document.getElementById("wSlot"+idx);
+    const piecesWrap = document.getElementById("wPieces"+idx);
+    const fb = document.getElementById("wFb"+idx);
+
+    function update(){
+      const current = [...slot.querySelectorAll(".piece")].map(p=>p.dataset.ch).join("");
+      if(current === w.answer){
+        fb.textContent = "Верно! " + w.answer;
+        fb.className = "feedback ok";
+      } else {
+        fb.textContent = current ? "Пока не то: " + current : "";
+        fb.className = "feedback bad";
+      }
+    }
+
+    function makePiece(ch, fromSlot){
+      const p = el("div","piece",ch);
+      p.dataset.ch = ch;
+      p.draggable = true;
+      p.addEventListener("dragstart", e=>{
+        e.dataTransfer.setData("text/plain", ch);
+        e.dataTransfer.setData("source", fromSlot ? "slot" : "pool");
+        p.style.opacity = ".5";
+      });
+      p.addEventListener("dragend", ()=>{p.style.opacity="";});
+      p.addEventListener("click", ()=>{
+        if(p.parentElement === slot){
+          piecesWrap.appendChild(p);
+          update();
+        } else {
+          slot.appendChild(p);
+          update();
+        }
+      });
+      return p;
+    }
+
+    shuffle([...w.pieces]).forEach(ch=>{
+      piecesWrap.appendChild(makePiece(ch, false));
+    });
+
+    slot.addEventListener("dragover", e=>{e.preventDefault(); slot.classList.add("over");});
+    slot.addEventListener("dragleave", ()=>slot.classList.remove("over"));
+    slot.addEventListener("drop", e=>{
+      e.preventDefault(); slot.classList.remove("over");
+      const ch = e.dataTransfer.getData("text/plain");
+      const source = e.dataTransfer.getData("source");
+      if(!ch) return;
+      let dragged = null;
+      if(source === "pool"){
+        dragged = [...piecesWrap.querySelectorAll(".piece")].find(p=>p.dataset.ch===ch && p.style.opacity==="0.5");
+      } else {
+        dragged = [...slot.querySelectorAll(".piece")].find(p=>p.dataset.ch===ch && p.style.opacity==="0.5");
+      }
+      if(!dragged){
+        dragged = source === "pool"
+          ? [...piecesWrap.querySelectorAll(".piece")].find(p=>p.dataset.ch===ch)
+          : [...slot.querySelectorAll(".piece")].find(p=>p.dataset.ch===ch);
+      }
+      if(dragged) slot.appendChild(dragged);
+      update();
+    });
+
+    piecesWrap.addEventListener("dragover", e=>e.preventDefault());
+    piecesWrap.addEventListener("drop", e=>{
+      e.preventDefault();
+      const ch = e.dataTransfer.getData("text/plain");
+      if(!ch) return;
+      const dragged = [...slot.querySelectorAll(".piece")].find(p=>p.dataset.ch===ch && p.style.opacity==="0.5")
+                   || [...slot.querySelectorAll(".piece")].find(p=>p.dataset.ch===ch);
+      if(dragged) piecesWrap.appendChild(dragged);
+      update();
+    });
+  });
+
+  // ---------- 4. Сборка фразы ----------
+  const sentenceData = [
+    {answer:["苹果","多少钱","一斤","？"], ru:"Сколько стоит полкилограмма яблок?"},
+    {answer:["草莓","怎么","卖","？"], ru:"Сколько стоит клубника?"},
+    {answer:["可以","打折","吗","？"], ru:"Можно ли сделать скидку?"},
+    {answer:["现在","不","打折"], ru:"Сейчас нет скидок"},
+    {answer:["有","折扣","吗","？"], ru:"Есть ли скидка?"},
+    {answer:["便宜","点儿","吧"], ru:"Давайте подешевле"}
+  ];
+  const sentWrap = document.getElementById("sentenceBuilders");
+  sentenceData.forEach((s, idx)=>{
+    const task = el("div","task");
+    task.style.background = "#fcfdff";
+    task.innerHTML = `<div class="small">Соберите фразу: <b>${s.ru}</b></div>
+      <div class="slot" id="sSlot${idx}"></div>
+      <div class="row" style="margin-top:10px" id="sPieces${idx}"></div>
+      <div class="feedback" id="sFb${idx}"></div>`;
+    sentWrap.appendChild(task);
+
+    const slot = document.getElementById("sSlot"+idx);
+    const pool = document.getElementById("sPieces"+idx);
+    const fb = document.getElementById("sFb"+idx);
+
+    function currentSentence(){
+      return [...slot.querySelectorAll(".piece")].map(p=>p.dataset.ch);
+    }
+    function update(){
+      const cur = currentSentence();
+      if(cur.length === s.answer.length && cur.every((x,i)=>x===s.answer[i])){
+        fb.textContent = "Верно!";
+        fb.className = "feedback ok";
+      } else {
+        fb.textContent = cur.length ? "Пока не то: " + cur.join(" ") : "";
+        fb.className = "feedback bad";
+      }
+    }
+    function makePiece(ch){
+      const p = el("div","piece",ch);
+      p.dataset.ch = ch;
+      p.draggable = true;
+      p.addEventListener("dragstart", e=>{
+        e.dataTransfer.setData("text/plain", ch);
+        e.dataTransfer.setData("source", p.parentElement === slot ? "slot" : "pool");
+        p.style.opacity = ".5";
+      });
+      p.addEventListener("dragend", ()=>{p.style.opacity="";});
+      p.addEventListener("click", ()=>{
+        if(p.parentElement === slot){
+          pool.appendChild(p);
+        } else {
+          slot.appendChild(p);
+        }
+        update();
+      });
+      return p;
+    }
+    shuffle([...s.answer]).forEach(ch=>pool.appendChild(makePiece(ch)));
+
+    slot.addEventListener("dragover", e=>{e.preventDefault();slot.classList.add("over");});
+    slot.addEventListener("dragleave", ()=>slot.classList.remove("over"));
+    slot.addEventListener("drop", e=>{
+      e.preventDefault(); slot.classList.remove("over");
+      const ch = e.dataTransfer.getData("text/plain");
+      if(!ch) return;
+      const source = e.dataTransfer.getData("source");
+      let dragged = source === "pool"
+        ? [...pool.querySelectorAll(".piece")].find(p=>p.dataset.ch===ch)
+        : [...slot.querySelectorAll(".piece")].find(p=>p.dataset.ch===ch);
+      if(dragged) slot.appendChild(dragged);
+      update();
+    });
+    pool.addEventListener("dragover", e=>e.preventDefault());
+    pool.addEventListener("drop", e=>{
+      e.preventDefault();
+      const ch = e.dataTransfer.getData("text/plain");
+      if(!ch) return;
+      const dragged = [...slot.querySelectorAll(".piece")].find(p=>p.dataset.ch===ch);
+      if(dragged) pool.appendChild(dragged);
+      update();
+    });
+  });
+
+  // ---------- 5. Выбор правильного варианта ----------
+  const choiceData = [
+    {q:"Скидка 20% по-китайски:", options:["打八折","打七折","打九折","打四折"], answer:"打八折"},
+    {q:"Скидка 30% по-китайски:", options:["打七折","打八折","打九折","打四折"], answer:"打七折"},
+    {q:"305 записывается как:", options:["三百零五","三百五","三百一五","三百〇十五"], answer:"三百零五"},
+    {q:"210 человек (полная форма):", options:["两百一十个人","二百一十个人","两百十个人","二百十个人"], answer:"两百一十个人"},
+    {q:"«Есть ли скидка?» —", options:["有折扣吗？","打折吗？","折扣有吗？","有打折吗？"], answer:"有折扣吗？"},
+    {q:"«Сейчас нет скидок» —", options:["现在不打折","现在没打折","现在无打折","现在不打折了"], answer:"现在不打折"}
+  ];
+  const choiceWrap = document.getElementById("choiceTasks");
+  choiceData.forEach((c, idx)=>{
+    const task = el("div","task");
+    task.style.background = "#fcfdff";
+    task.innerHTML = `<div style="font-weight:600">${c.q}</div>
+      <div class="row" style="margin-top:8px" id="cOpts${idx}"></div>
+      <div class="feedback" id="cFb${idx}"></div>`;
+    choiceWrap.appendChild(task);
+    const opts = document.getElementById("cOpts"+idx);
+    c.options.forEach(o=>{
+      const b = el("button","btn",o);
+      b.addEventListener("click", ()=>{
+        const fb = document.getElementById("cFb"+idx);
+        if(o === c.answer){
+          fb.textContent = "Верно!";
+          fb.className = "feedback ok";
+          b.style.borderColor = "var(--ok)";
+          b.style.background = "#f4fff4";
+        } else {
+          fb.textContent = "Пока нет. Правильный вариант: " + c.answer;
+          fb.className = "feedback bad";
+          b.animate([{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:220});
+        }
+      });
+      opts.appendChild(b);
+    });
+  });
+
+  // ---------- 6. Перевод числа в иероглифы ----------
+  const numberData = [
+    {num:101, answer:"一百零一"},
+    {num:305, answer:"三百零五"},
+    {num:210, answer:"二百一十"},
+    {num:870, answer:"八百七"},
+    {num:550, answer:"五百五"},
+    {num:460, answer:"四百六"},
+    {num:680, answer:"六百八十"},
+    {num:909, answer:"九百零九"}
+  ];
+  const numWrap = document.getElementById("numberTasks");
+  numberData.forEach((n, idx)=>{
+    const task = el("div","task");
+    task.style.background = "#fcfdff";
+    task.innerHTML = `<div class="row"><span style="font-weight:600">${n.num}</span>
+      <input type="text" id="numInp${idx}" placeholder="иероглифы">
+      <button class="btn" id="numCheck${idx}">Проверить</button></div>
+      <div class="feedback" id="numFb${idx}"></div>`;
+    numWrap.appendChild(task);
+    document.getElementById("numCheck"+idx).addEventListener("click", ()=>{
+      const val = document.getElementById("numInp"+idx).value;
+      const fb = document.getElementById("numFb"+idx);
+      if(norm(val) === norm(n.answer)){
+        fb.textContent = "Верно!";
+        fb.className = "feedback ok";
+      } else {
+        fb.textContent = "Пока нет. Правильный ответ: " + n.answer;
+        fb.className = "feedback bad";
+      }
+    });
+  });
+
+  // ---------- 7. Соедините число и запись ----------
+  const numPairs = [
+    {left:"111", right:"一百一十一"},
+    {left:"110", right:"一百一"},
+    {left:"350", right:"三百五十"},
+    {left:"990", right:"九百九十"},
+    {left:"206", right:"两百零六"},
+    {left:"400", right:"四百"}
+  ];
+  const numMatchLeft = document.getElementById("numMatchLeft");
+  const numMatchRight = document.getElementById("numMatchRight");
+  const numMatchFeedback = document.getElementById("numMatchFeedback");
+  const numMatchProgress = document.getElementById("numMatchProgress");
+  let numSelectedLeft = null;
+  let numMatchDone = 0;
+
+  function buildNumMatch(){
+    numMatchLeft.innerHTML = "";
+    numMatchRight.innerHTML = "";
+    numMatchFeedback.textContent = "";
+    numMatchFeedback.className = "feedback";
+    numMatchDone = 0;
+    numSelectedLeft = null;
+    numMatchProgress.style.width = "0%";
+
+    const lefts = shuffle(numPairs.map((p,i)=>({text:p.left, idx:i})));
+    const rights = shuffle(numPairs.map((p,i)=>({text:p.right, idx:i})));
+
+    lefts.forEach((item)=>{
+      const d = el("div","match-item");
+      d.dataset.idx = item.idx;
+      d.textContent = item.text;
+      d.addEventListener("click", ()=>{
+        if(d.classList.contains("done")) return;
+        document.querySelectorAll("#numMatchLeft .match-item").forEach(x=>x.classList.remove("selected"));
+        d.classList.add("selected");
+        numSelectedLeft = d;
+      });
+      numMatchLeft.appendChild(d);
+    });
+
+    rights.forEach((item)=>{
+      const d = el("div","match-item");
+      d.dataset.idx = item.idx;
+      d.textContent = item.text;
+      d.addEventListener("click", ()=>{
+        if(d.classList.contains("done")) return;
+        if(!numSelectedLeft){
+          numMatchFeedback.textContent = "Сначала выберите число слева.";
+          numMatchFeedback.className = "feedback bad";
+          return;
+        }
+        if(numSelectedLeft.dataset.idx === d.dataset.idx){
+          numSelectedLeft.classList.add("done");
+          numSelectedLeft.classList.remove("selected");
+          d.classList.add("done");
+          numSelectedLeft = null;
+          numMatchDone++;
+          numMatchFeedback.textContent = "Верно!";
+          numMatchFeedback.className = "feedback ok";
+          numMatchProgress.style.width = (numMatchDone / numPairs.length * 100) + "%";
+          if(numMatchDone === numPairs.length){
+            numMatchFeedback.textContent = "Отлично! Все пары сопоставлены.";
+          }
+        } else {
+          numMatchFeedback.textContent = "Пока не совпадает. Попробуйте другую пару.";
+          numMatchFeedback.className = "feedback bad";
+          d.animate([{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:220});
+        }
+      });
+      numMatchRight.appendChild(d);
+    });
+  }
+  buildNumMatch();
+
+  // ---------- 8. Выберите правильный пиньинь ----------
+  const pinyinData = [
+    {word:"苹果", options:["píngguǒ","píngguō","pínggǒu","pīngguǒ"], answer:"píngguǒ"},
+    {word:"草莓", options:["cǎoméi","cǎomèi","cǎoměi","cāoméi"], answer:"cǎoméi"},
+    {word:"打折", options:["dǎzhé","dǎzhè","dāzhé","dǎzhé"], answer:"dǎzhé"},
+    {word:"折扣", options:["zhékòu","zhékuò","zhékōu","zhèkòu"], answer:"zhékòu"},
+    {word:"便宜", options:["piányi","piányì","piànyi","piànyì"], answer:"piányi"},
+    {word:"公斤", options:["gōngjīn","gōngjǐn","gòngjīn","gōngjìng"], answer:"gōngjīn"}
+  ];
+  const pinyinWrap = document.getElementById("pinyinTasks");
+  pinyinData.forEach((p, idx)=>{
+    const task = el("div","task");
+    task.style.background = "#fcfdff";
+    task.innerHTML = `<div style="font-weight:600">${p.word}</div>
+      <div class="row" style="margin-top:8px" id="pOpts${idx}"></div>
+      <div class="feedback" id="pFb${idx}"></div>`;
+    pinyinWrap.appendChild(task);
+    const opts = document.getElementById("pOpts"+idx);
+    p.options.forEach(o=>{
+      const b = el("button","btn",o);
+      b.addEventListener("click", ()=>{
+        const fb = document.getElementById("pFb"+idx);
+        if(o === p.answer){
+          fb.textContent = "Верно!";
+          fb.className = "feedback ok";
+          b.style.borderColor = "var(--ok)";
+          b.style.background = "#f4fff4";
+        } else {
+          fb.textContent = "Пока нет. Правильный пиньинь: " + p.answer;
+          fb.className = "feedback bad";
+        }
+      });
+      opts.appendChild(b);
+    });
+  });
+
+  // ---------- 9. Сортировка фраз ----------
+  const sortData = [
+    {text:"苹果多少钱一斤？", cat:"Цена/покупка"},
+    {text:"草莓怎么卖？", cat:"Цена/покупка"},
+    {text:"可以打折吗？", cat:"Скидки"},
+    {text:"有折扣吗？", cat:"Скидки"},
+    {text:"便宜点儿吧", cat:"Торг"},
+    {text:"最低…块", cat:"Торг"}
+  ];
+  const sortPool = document.getElementById("sortPool");
+  const sortArea = document.getElementById("sortArea");
+  const sortFeedback = document.getElementById("sortFeedback");
+  const categories = ["Цена/покупка","Скидки","Торг"];
+
+  function buildSort(){
+    sortPool.innerHTML = "";
+    sortArea.innerHTML = "";
+    sortFeedback.textContent = "";
+    sortFeedback.className = "feedback";
+
+    categories.forEach(cat=>{
+      const col = el("div","sort-col");
+      col.dataset.cat = cat;
+      col.innerHTML = `<h4>${cat}</h4>`;
+      col.addEventListener("dragover", e=>e.preventDefault());
+      col.addEventListener("drop", e=>{
+        e.preventDefault();
+        const txt = e.dataTransfer.getData("text/plain");
+        const item = [...document.querySelectorAll(".sort-item")].find(x=>x.textContent===txt);
+        if(item) col.appendChild(item);
+        checkSort();
+      });
+      sortArea.appendChild(col);
+    });
+
+    shuffle([...sortData]).forEach(s=>{
+      const item = el("div","sort-item", s.text);
+      item.dataset.cat = s.cat;
+      item.draggable = true;
+      item.addEventListener("dragstart", e=>{
+        e.dataTransfer.setData("text/plain", s.text);
+        item.classList.add("dragging");
+      });
+      item.addEventListener("dragend", ()=>item.classList.remove("dragging"));
+      sortPool.appendChild(item);
+    });
+
+    sortPool.addEventListener("dragover", e=>e.preventDefault());
+    sortPool.addEventListener("drop", e=>{
+      e.preventDefault();
+      const txt = e.dataTransfer.getData("text/plain");
+      const item = [...document.querySelectorAll(".sort-item")].find(x=>x.textContent===txt);
+      if(item) sortPool.appendChild(item);
+      checkSort();
+    });
+
+    checkSort();
+  }
+
+  function checkSort(){
+    const items = [...sortArea.querySelectorAll(".sort-col")];
+    let allCorrect = true;
+    let placed = 0;
+    items.forEach(col=>{
+      const cat = col.dataset.cat;
+      [...col.querySelectorAll(".sort-item")].forEach(it=>{
+        placed++;
+        if(it.dataset.cat !== cat) allCorrect = false;
+      });
+    });
+    if(placed === sortData.length && allCorrect){
+      sortFeedback.textContent = "Отлично! Все фразы распределены верно.";
+      sortFeedback.className = "feedback ok";
+    } else {
+      sortFeedback.textContent = placed ? "Пока не всё верно. Проверьте категории." : "";
+      sortFeedback.className = "feedback bad";
+    }
+  }
+  buildSort();
+
+  // ---------- 10. Заполните пропуски в диалоге ----------
+  const dialogueData = [
+    {before:"— 苹果", after:"钱一斤？ — 五块五一斤。", answer:"多少"},
+    {before:"— 可以", after:"吗？ — 现在不打折。", answer:"打折"},
+    {before:"— 有", after:"吗？ — 没有。", answer:"折扣"},
+    {before:"— 便宜", after:"吧。 — 好，最低五块。", answer:"点儿"},
+    {before:"— 香蕉怎么", after:"？ — 三块一斤。", answer:"卖"}
+  ];
+  const dialogueWrap = document.getElementById("dialogueTasks");
+  dialogueData.forEach((d, idx)=>{
+    const task = el("div","task");
+    task.style.background = "#fcfdff";
+    task.innerHTML = `<div class="row" style="font-size:16px">
+      <span>${d.before}</span>
+      <input type="text" id="dInp${idx}" placeholder="..." style="min-width:100px">
+      <span>${d.after}</span>
+      <button class="btn" id="dCheck${idx}">Проверить</button>
+    </div>
+    <div class="feedback" id="dFb${idx}"></div>`;
+    dialogueWrap.appendChild(task);
+    document.getElementById("dCheck"+idx).addEventListener("click", ()=>{
+      const val = document.getElementById("dInp"+idx).value;
+      const fb = document.getElementById("dFb"+idx);
+      if(norm(val) === norm(d.answer)){
+        fb.textContent = "Верно!";
+        fb.className = "feedback ok";
+      } else {
+        fb.textContent = "Пока нет. Правильный ответ: " + d.answer;
+        fb.className = "feedback bad";
+      }
+    });
+  });
+</script>
+</body>
+</html>
